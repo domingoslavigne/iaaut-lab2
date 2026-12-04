@@ -1,4 +1,8 @@
 import numpy as np
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import ConfusionMatrixDisplay
+from arvore_decisao import avaliar_classificacao
+import matplotlib.pyplot as plt
 
 class MulticlassLogisticRegressionSGD:
     def __init__(self, learning_rate=0.01, num_epocas=100):
@@ -38,4 +42,17 @@ class MulticlassLogisticRegressionSGD:
     def predict(self, X):
         probabilidades = self._softmax(X @ self.pesos + self.offset)
         return np.argmax(probabilidades, axis=1)
+
+
+# R7.a
+def treinar_rl(Xtrain, ytrain, learning_rate=0.01, num_epocas=50):
+    scaler = StandardScaler()
+    Xtrain = scaler.fit_transform(Xtrain)
+
+    modelo = MulticlassLogisticRegressionSGD(learning_rate, num_epocas)
+    modelo.fit(Xtrain, ytrain, num_classes=5)
+
+    return modelo, scaler
+
+
 
