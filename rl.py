@@ -1,5 +1,4 @@
 import numpy as np
-#ACRESCENTAR BIBLIOTECAS QUE SEJAM NECESSÁRIAS
 
 class MulticlassLogisticRegressionSGD:
     def __init__(self, learning_rate=0.01, num_epocas=100):
@@ -14,7 +13,29 @@ class MulticlassLogisticRegressionSGD:
         return exp_z / np.sum(exp_z, axis=-1, keepdims=True)
 
     def fit(self, X, y, num_classes):
-    #TO DO - IMPLEMENTAR O TREINO DA REGRESSÃO LOGÍSTICA
+        y = np.asarray(y, dtype=int)
+
+        self.pesos = np.zeros((X.shape[1], num_classes))
+        self.offset = np.zeros(num_classes)
+        self.loss_history =  []
+
+        Y = np.eye(num_classes)[y]  # One-hot encoding
+
+        for _ in range(self.epocas):
+            for x, target in zip(X, Y):
+                probabilidades = self._softmax(x @ self.pesos + self.offset)
+                erro = probabilidades - target
+
+                self.pesos -= self.lr * np.outer(x, erro)
+                self.offset -= self.lr * erro
+
+            logits = X @ self.pesos + self.offset
+            custo = np.mean(np.logaddexp.reduce(logits, axis=1) - logits[np.arange(len(y)), y])
+            self.loss_history.append(custo)
+
+        return self
 
     def predict(self, X):
-    #TO DO - IMPLEMENTAR A PREDIÇÃO DA REGRESSÃO LOGÍSTICA
+        probabilidades = self._softmax(X @ self.pesos + self.offset)
+        return np.argmax(probabilidades, axis=1)
+
